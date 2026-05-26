@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdWallex Interactive Sandbox</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React and ReactDOM CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  
+  <!-- Babel CDN for browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Prevent default tap flash on mobile devices */
+    button, [role="button"] {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen">
+
+  <div id="root"></div>
+
+  <!-- React Code with Babel -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Custom SVG Icon Helper component to replace Lucide-React seamlessly in HTML CDN
+    const Icon = ({ name, className }) => {
+      const paths = {
+        Wallet: (
+          <g>
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+            <path d="M18 11h4v4h-4z" />
+          </g>
+        ),
+        Bell: (
+          <g>
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </g>
+        ),
+        Settings: (
+          <g>
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </g>
+        ),
+        Plus: (
+          <g>
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </g>
+        ),
+        ArrowRight: (
+          <g>
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </g>
+        ),
+        Lock: (
+          <g>
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </g>
+        ),
+        Unlock: (
+          <g>
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+          </g>
+        ),
+        AlertTriangle: (
+          <g>
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </g>
+        ),
+        CreditCard: (
+          <g>
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+            <line x1="1" y1="10" x2="23" y2="10" />
+          </g>
+        ),
+        CheckCircle: (
+          <g>
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </g>
+        ),
+        XCircle: (
+          <g>
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </g>
+        ),
+        User: (
+          <g>
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </g>
+        ),
+        Utensils: (
+          <g>
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v2M21 15V2v0a5 5 0 0 0-5 5v3c0 2.5 1.5 5 4 5zM12 11v11M20 15v7M8 11v11" />
+          </g>
+        ),
+        BookOpen: (
+          <g>
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </g>
+        ),
+        ShoppingBag: (
+          <g>
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </g>
+        ),
+        Gamepad2: (
+          <g>
+            <line x1="6" y1="12" x2="10" y2="12" />
+            <line x1="8" y1="10" x2="8" y2="14" />
+            <line x1="15" y1="13" x2="15.01" y2="13" />
+            <line x1="18" y1="11" x2="18.01" y2="11" />
+            <rect x="2" y="6" width="20" height="12" rx="3" />
+          </g>
+        ),
+        Info: (
+          <g>
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </g>
+        ),
+        WifiOff: (
+          <g>
+            <line x1="1" y1="1" x2="23" y2="23" />
+            <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.5M5 12.5a10.94 10.94 0 0 1 5.83-2.84M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" />
+          </g>
+        ),
+        Smartphone: (
+          <g>
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </g>
+        ),
+        Check: (
+          <g>
+            <polyline points="20 6 9 17 4 12" />
+          </g>
+        ),
+        RefreshCw: (
+          <g>
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </g>
+        ),
+        FileText: (
+          <g>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </g>
+        ),
+        ChevronRight: (
+          <g>
+            <polyline points="9 18 15 12 9 6" />
+          </g>
+        ),
+        ChevronLeft: (
+          <g>
+            <polyline points="15 18 9 12 15 6" />
+          </g>
+        ),
+        Sliders: (
+          <g>
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="2" y1="14" x2="6" y2="14" />
+            <line x1="10" y1="8" x2="14" y2="8" />
+            <line x1="18" y1="16" x2="22" y2="16" />
+          </g>
+        ),
+        LogOut: (
+          <g>
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </g>
+        )
+      };
+
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {paths[name] || null}
+        </svg>
+      );
+    };
+
+    function App() {
+      // Helper to format currency in Malaysian Ringgit (RM)
+      const formatCurrency = (val) => {
+        return 'RM ' + Number(val).toFixed(2);
+      };
+
+      // Global App States for Active Child: Ahmad Danish (Form 4B)
+      const [balance, setBalance] = useState(185.00); 
+      const [dailyLimit, setDailyLimit] = useState(10.00);
+      const [spentToday, setSpentToday] = useState(4.50);
+      const [cardStatus, setCardStatus] = useState('ACTIVE'); // 'ACTIVE' or 'FROZEN'
+      const [cardUid, setCardUid] = useState('RFID_NFC_7E881C');
+      
+      // School Payments State
+      const [installments, setInstallments] = useState([
+        { id: 201, title: 'Form 4 Annual Tuition Fee (Term 2)', dueDate: '15 June 2026', amount: 150.00, status: 'UNPAID' },
+        { id: 202, title: 'Mid-Year Sports & Activity Fee', dueDate: '30 June 2026', amount: 25.00, status: 'UNPAID' },
+        { id: 203, title: 'School Magazine Contribution', dueDate: 'Paid on 10 Jan', amount: 15.00, status: 'PAID' }
+      ]);
+
+      const [notifications, setNotifications] = useState([
+        { id: 1, type: 'PURCHASE', message: 'Ahmad Danish bought Nasi Lemak at the Main Cafeteria for RM 4.50', time: '12:15 PM', unread: false },
+        { id: 2, type: 'SYSTEM', message: 'Date of birth verification for Ahmad Danish successfully synchronized.', time: '08:30 AM', unread: false }
+      ]);
+      
+      const [transactions, setTransactions] = useState([
+        { id: 101, item: 'Nasi Lemak Ayam', category: 'Cafeteria', merchant: 'Mak Cik Leha Cafeteria', amount: 4.50, time: '12:15 PM', status: 'SUCCESS' },
+        { id: 102, item: 'Milo Packet', category: 'Cooperative', merchant: 'School Coop', amount: 2.00, time: '10:05 AM', status: 'SUCCESS' },
+        { id: 103, item: 'A4 Exercise Book', category: 'Bookstore', merchant: 'Edvance Bookstore', amount: 3.50, time: 'Yesterday', status: 'SUCCESS' },
+        { id: 104, item: 'Keychain Keyring', category: 'Toys', merchant: 'School Toy Stall', amount: 5.00, time: '2 days ago', status: 'DECLINED', reason: 'Blocked Category' }
+      ]);
+
+      // Spending Category Controls state
+      const [allowedMerchants, setAllowedMerchants] = useState({
+        cafeteria: true,
+        coop: true,
+        bookstore: true,
+        toystore: false, 
+      });
+
+      const [timeLock, setTimeLock] = useState(false); 
+
+      // Parent Navigation state: 'home' | 'topup' | 'controls' | 'payments' | 'profile' | 'notifications' | 'all_transactions' | 'request_card'
+      const [activeTab, setActiveTab] = useState('home');
+
+      // Top-Up Sub-flow States
+      const [topUpStep, setTopUpStep] = useState('select_amount'); 
+      const [selectedAmount, setSelectedAmount] = useState(30.00);
+      const [paymentMethod, setPaymentMethod] = useState('MAYBANK_2U');
+      const [isLowBalanceAlertTriggered, setIsLowBalanceAlertTriggered] = useState(false);
+
+      // Card Request Sub-flow States
+      const [cardRequestStep, setCardRequestStep] = useState('select_reason'); // 'select_reason' | 'processing' | 'success'
+      const [requestReason, setRequestReason] = useState('Card Lost / Stolen');
+      const [newCardUid, setNewCardUid] = useState('');
+
+      // Simulation Terminal Input & Feedback States
+      const [terminalMessage, setTerminalMessage] = useState('AWAITING STUDENT CARD...');
+      const [terminalStatus, setTerminalStatus] = useState('idle'); 
+      
+      // Custom Simulator Controls State (Left Panel)
+      const [simAmount, setSimAmount] = useState('5.00');
+      const [simCategory, setSimCategory] = useState('Cafeteria');
+      const [simItemName, setSimItemName] = useState('Cafeteria Purchase');
+
+      // Update simulator item name automatically when category changes for realism
+      useEffect(() => {
+        if (simCategory === 'Cafeteria') setSimItemName('Canteen Food & Drink');
+        else if (simCategory === 'Bookstore') setSimItemName('Stationery Items');
+        else if (simCategory === 'Cooperative') setSimItemName('School Uniform Accessories');
+        else if (simCategory === 'Toys') setSimItemName('Novelty Gadgets');
+      }, [simCategory]);
+
+      // Trigger low balance automatic check
+      useEffect(() => {
+        if (balance <= 8.00) {
+          setIsLowBalanceAlertTriggered(true);
+          const alertExists = notifications.find(n => n.type === 'LOW_BALANCE');
+          if (!alertExists) {
+            const newAlert = {
+              id: Date.now(),
+              type: 'LOW_BALANCE',
+              message: `Ahmad Danish's EdWallex balance is critically low (${formatCurrency(balance)}). Tap here to top up instantly!`,
+              time: 'Just now',
+              unread: true
+            };
+            setNotifications(prev => [newAlert, ...prev]);
+          }
+        } else {
+          setIsLowBalanceAlertTriggered(false);
+        }
+      }, [balance]);
+
+      // Reset Simulator Data Helper
+      const resetSimulator = () => {
+        setBalance(185.00);
+        setSpentToday(6.50);
+        setCardStatus('ACTIVE');
+        setCardUid('RFID_NFC_7E881C');
+        setAllowedMerchants({ cafeteria: true, coop: true, bookstore: true, toystore: false });
+        setTimeLock(false);
+        setTerminalMessage('AWAITING STUDENT CARD...');
+        setTerminalStatus('idle');
+        setSimAmount('5.00');
+        setSimCategory('Cafeteria');
+        setInstallments([
+          { id: 201, title: 'Form 4 Annual Tuition Fee (Term 2)', dueDate: '15 June 2026', amount: 150.00, status: 'UNPAID' },
+          { id: 202, title: 'Mid-Year Sports & Activity Fee', dueDate: '30 June 2026', amount: 25.00, status: 'UNPAID' },
+          { id: 203, title: 'School Magazine Contribution', dueDate: 'Paid on 10 Jan', amount: 15.00, status: 'PAID' }
+        ]);
+        setTransactions([
+          { id: 101, item: 'Nasi Lemak Ayam', category: 'Cafeteria', merchant: 'Mak Cik Leha Cafeteria', amount: 4.50, time: '12:15 PM', status: 'SUCCESS' },
+          { id: 102, item: 'Milo Packet', category: 'Cooperative', merchant: 'School Coop', amount: 2.00, time: '10:05 AM', status: 'SUCCESS' }
+        ]);
+      };
+
+      // INTERACTIVE BILL PAYMENT BY PARENT
+      const payInstallment = (installmentId, amount) => {
+        if (balance < amount) {
+          return;
+        }
+
+        setBalance(prev => prev - amount);
+        setInstallments(prev => 
+          prev.map(inst => inst.id === installmentId ? { ...inst, status: 'PAID', dueDate: 'Paid Just Now' } : inst)
+        );
+
+        const newTx = {
+          id: Date.now(),
+          item: installments.find(inst => inst.id === installmentId).title,
+          category: 'School Fee',
+          merchant: 'SMK Edvance Digital',
+          amount,
+          time: 'Just now',
+          status: 'SUCCESS'
+        };
+
+        setTransactions(prev => [newTx, ...prev]);
+        setNotifications(prev => [
+          {
+            id: Date.now(),
+            type: 'SYSTEM',
+            message: `Successfully completed school payment for ${newTx.item} of ${formatCurrency(amount)}.`,
+            time: 'Just now',
+            unread: true
+          },
+          ...prev
+        ]);
+      };
+
+      // INTERACTIVE REPLACEMENT CARD REQUEST
+      const executeCardRequest = () => {
+        if (balance < 10.00) return;
+
+        setCardRequestStep('processing');
+        setTimeout(() => {
+          const generatedUid = 'RFID_NFC_' + Math.random().toString(16).slice(2, 8).toUpperCase();
+          setBalance(prev => prev - 10.00);
+          setCardUid(generatedUid);
+          setNewCardUid(generatedUid);
+          setCardStatus('ACTIVE'); // Reactivate card automatically with new tag
+          setCardRequestStep('success');
+
+          // Log transaction for the replacement fee
+          const feeTx = {
+            id: Date.now(),
+            item: 'Smartcard Replacement Fee',
+            category: 'School Fee',
+            merchant: 'SMK Edvance Digital',
+            amount: 10.00,
+            time: 'Just now',
+            status: 'SUCCESS'
+          };
+          setTransactions(prev => [feeTx, ...prev]);
+
+          // Push alert to notifications list
+          setNotifications(prev => [
+            {
+              id: Date.now(),
+              type: 'SYSTEM',
+              message: `Requested replacement smartcard. Assigned new UID: ${generatedUid}. RM 10.00 deducted.`,
+              time: 'Just now',
+              unread: true
+            },
+            ...prev
+          ]);
+        }, 1500);
+      };
+
+      // SIMULATION ACTIONS (LEFT PANEL COCKPIT)
+      const handleSimulatorSubmit = (e) => {
+        e.preventDefault();
+        const parsedAmount = parseFloat(simAmount);
+        if (isNaN(parsedAmount) || parsedAmount <= 0) {
+          setTerminalStatus('failed');
+          setTerminalMessage('INVALID AMOUNT ENTERED');
+          return;
+        }
+        
+        let merchantLabel = 'School Merchant';
+        if (simCategory === 'Cafeteria') merchantLabel = 'Mak Cik Leha Cafeteria';
+        else if (simCategory === 'Bookstore') merchantLabel = 'Edvance Bookstore';
+        else if (simCategory === 'Cooperative') merchantLabel = 'School Coop';
+        else if (simCategory === 'Toys') merchantLabel = 'School Toy Stall';
+
+        simulateStudentPurchase(simItemName, parsedAmount, simCategory, merchantLabel);
+      };
+
+      const simulateStudentPurchase = (item, amount, category, merchantName) => {
+        setTerminalStatus('processing');
+        setTerminalMessage('READING RFID CARD...');
+
+        setTimeout(() => {
+          // 1. Check if card is frozen
+          if (cardStatus === 'FROZEN') {
+            setTerminalStatus('failed');
+            setTerminalMessage('TRANSACTION FAILED: CARD FROZEN BY PARENT');
+            return;
+          }
+
+          // 2. Check if Category is allowed
+          const isAllowed = 
+            (category === 'Cafeteria' && allowedMerchants.cafeteria) ||
+            (category === 'Cooperative' && allowedMerchants.coop) ||
+            (category === 'Bookstore' && allowedMerchants.bookstore) ||
+            (category === 'Toys' && allowedMerchants.toystore);
+
+          if (!isAllowed) {
+            setTerminalStatus('failed');
+            setTerminalMessage(`BLOCKED: [${category.toUpperCase()}] CATEGORY RESTRICTED BY PARENT`);
+            
+            // Log to parent history as declined
+            const newDeclinedTx = {
+              id: Date.now(),
+              item,
+              category,
+              merchant: merchantName,
+              amount,
+              time: 'Just now',
+              status: 'DECLINED',
+              reason: 'Category Blocked'
+            };
+            setTransactions(prev => [newDeclinedTx, ...prev]);
+            return;
+          }
+
+          // 3. Check if Time Lock is Active
+          if (timeLock) {
+            setTerminalStatus('failed');
+            setTerminalMessage('BLOCKED: CARD LOCKED DURING CLASS HOURS (08:00 - 12:00)');
+            return;
+          }
+
+          // 4. Check Daily Limit
+          if (spentToday + amount > dailyLimit) {
+            setTerminalStatus('failed');
+            setTerminalMessage(`OVER LIMIT: EXCEEDS DAILY LIMIT OF ${formatCurrency(dailyLimit)}`);
+            
+            // Log to parent as declined
+            const newDeclinedTx = {
+              id: Date.now(),
+              item,
+              category,
+              merchant: merchantName,
+              amount,
+              time: 'Just now',
+              status: 'DECLINED',
+              reason: 'Daily Limit Reached'
+            };
+            setTransactions(prev => [newDeclinedTx, ...prev]);
+            return;
+          }
+
+          // 5. Check Balance
+          if (balance < amount) {
+            setTerminalStatus('failed');
+            setTerminalMessage('INSUFFICIENT BALANCE!');
+            return;
+          }
+
+          // SUCCESS CASE (SILENT - NO ANNOYING POPUPS!)
+          setBalance(prev => prev - amount);
+          setSpentToday(prev => prev + amount);
+          setTerminalStatus('success');
+          setTerminalMessage(`TRANSACTION SUCCESSFUL! DEDUCT: -${formatCurrency(amount)}`);
+
+          const newTx = {
+            id: Date.now(),
+            item,
+            category,
+            merchant: merchantName,
+            amount,
+            time: 'Just now',
+            status: 'SUCCESS'
+          };
+          setTransactions(prev => [newTx, ...prev]);
+
+          setNotifications(prev => [
+            {
+              id: Date.now(),
+              type: 'PURCHASE',
+              message: `Ahmad Danish purchased ${item} at ${merchantName} for ${formatCurrency(amount)}`,
+              time: 'Just now',
+              unread: true
+            },
+            ...prev
+          ]);
+
+        }, 1200);
+      };
+
+      // PARENT FLOW ACTIONS (RIGHT MOBILE APP PANEL)
+      const executeTopUp = () => {
+        setTopUpStep('processing');
+        setTimeout(() => {
+          setBalance(prev => prev + selectedAmount);
+          setTopUpStep('success');
+          setNotifications(prev => [
+            {
+              id: Date.now(),
+              type: 'TOPUP',
+              message: `Top-up of ${formatCurrency(selectedAmount)} via ${paymentMethod.replace('_', ' ')} completed successfully.`,
+              time: 'Just now',
+              unread: true
+            },
+            ...prev
+          ]);
+        }, 1500);
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-900 text-slate-100 font-sans p-2 sm:p-6 flex flex-col justify-between">
+          {/* HEADER BAR */}
+          <header className="mb-4 sm:mb-6 border-b border-slate-800 pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 bg-emerald-500 text-slate-900 rounded-full text-xs font-black tracking-widest uppercase">
+                  Edvance Challenge 2
+                </span>
+                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+                  EdWallex <span className="text-emerald-400">Interactive Ecosystem</span>
+                </h1>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                Interactive Evaluation Sandbox: Testing Parent-Student Journeys &amp; Offline-First Functionality
+              </p>
+            </div>
+            <div className="flex gap-2 w-full sm:w-auto">
+              <button 
+                onClick={resetSimulator} 
+                className="flex items-center justify-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs text-slate-300 font-semibold rounded-lg border border-slate-700 transition w-full sm:w-auto"
+              >
+                <Icon name="RefreshCw" className="w-3.5 h-3.5 text-emerald-400" />
+                Reset Simulator Data
+              </button>
+            </div>
+          </header>
+
+          {/* TWO PANEL ECOSYSTEM GRID */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-grow">
+            
+            {/* LEFT PANEL: COCKPIT TERMINAL SIMULATOR (5 COLS) */}
+            <section className="lg:col-span-5 bg-slate-800 rounded-2xl p-4 sm:p-6 border border-slate-700 flex flex-col justify-between shadow-2xl">
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    SIMULATOR CONTROLS
+                  </span>
+                  <span className="text-[10px] bg-slate-700 px-2 py-0.5 rounded text-slate-400 font-mono">
+                    School Environment
+                  </span>
+                </div>
+
+                <h3 className="text-base font-bold text-white mb-2 flex items-center gap-2">
+                  <Icon name="Smartphone" className="w-5 h-5 text-emerald-400" />
+                  Offline-First Canteen POS Scenario
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed mb-6">
+                  Simulate the school environment where merchants total the customer’s bill manually and input only the final amount onto the terminal to save queue time.
+                </p>
+
+                {/* SIMULATED PHYSICAL POS TERMINAL SCREEN */}
+                <div className="bg-black/90 p-4 rounded-xl border-2 border-slate-700 mb-6 font-mono text-center shadow-inner relative overflow-hidden">
+                  <div className="absolute top-2 left-2 flex items-center gap-1 text-[10px] text-slate-500">
+                    <Icon name="WifiOff" className="w-3.5 h-3.5 text-red-500" />
+                    <span>OFFLINE MODE</span>
+                  </div>
+                  <div className="text-[11px] text-emerald-500 mb-1 tracking-widest uppercase">
+                    EDWALLEX POS TERMINAL v1.2
+                  </div>
+                  <div className={`text-sm font-bold min-h-[44px] flex items-center justify-center p-2 rounded ${
+                    terminalStatus === 'success' ? 'text-emerald-400 bg-emerald-950/40' :
+                    terminalStatus === 'failed' ? 'text-rose-400 bg-rose-950/40' :
+                    terminalStatus === 'processing' ? 'text-amber-400 animate-pulse bg-amber-950/20' :
+                    'text-slate-300 bg-slate-900/50'
+                  }`}>
+                    {terminalMessage}
+                  </div>
+                  <div className="mt-2 text-[10px] text-slate-400 flex justify-between px-2">
+                    <span>RFID Reader: READY</span>
+                    <span>Student: Ahmad Danish (Form 4B)</span>
+                  </div>
+                </div>
+
+                {/* INTERACTION COCKPIT (MANUAL BILL INPUT FORM) */}
+                <form onSubmit={handleSimulatorSubmit} className="space-y-4">
+                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                    Merchant Quick Billing Form:
+                  </h4>
+
+                  {/* DYNAMIC AMOUNT INPUT */}
+                  <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <label className="block text-xs font-bold text-emerald-400 mb-1">
+                      Enter Bill Total (Amount):
+                    </label>
+                    <div className="relative mt-1">
+                      <span className="absolute left-3 top-2.5 text-xs font-mono font-black text-slate-500">RM</span>
+                      <input
+                        type="number"
+                        step="0.10"
+                        min="0.10"
+                        max="100.00"
+                        value={simAmount}
+                        onChange={(e) => setSimAmount(e.target.value)}
+                        className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-10 pr-3 py-2 text-sm font-mono font-extrabold text-white focus:outline-none focus:border-emerald-500 transition"
+                        placeholder="0.00"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* CATEGORY SELECTOR FOR RULES TESTING */}
+                  <div className="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                    <label className="block text-xs font-bold text-emerald-400 mb-2">
+                      Select Merchant Category (To verify spending rules):
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { id: 'Cafeteria', icon: 'Utensils', label: 'Cafeteria' },
+                        { id: 'Bookstore', icon: 'BookOpen', label: 'Bookstore' },
+                        { id: 'Cooperative', icon: 'ShoppingBag', label: 'Cooperative' },
+                        { id: 'Toys', icon: 'Gamepad2', label: 'Toy Stall' }
+                      ].map((cat) => {
+                        const isSelected = simCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setSimCategory(cat.id)}
+                            className={`p-2.5 rounded-lg border text-xs font-bold transition flex items-center gap-2 ${
+                              isSelected 
+                                ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400 shadow-sm' 
+                                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                            }`}
+                          >
+                            <Icon name={cat.icon} className="w-3.5 h-3.5" />
+                            <span>{cat.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* CARD TRIGGER BUTTON */}
+                  <button
+                    type="submit"
+                    disabled={terminalStatus === 'processing'}
+                    className={`w-full py-3 rounded-xl font-black text-sm tracking-wide transition active:scale-98 flex items-center justify-center gap-2 shadow-lg ${
+                      terminalStatus === 'processing'
+                        ? 'bg-slate-750 text-slate-500 cursor-not-allowed'
+                        : 'bg-emerald-500 hover:bg-emerald-400 text-slate-955 font-black'
+                    }`}
+                  >
+                    <Icon name="CreditCard" className="w-5 h-5" />
+                    TAP STUDENT CARD (RM {parseFloat(simAmount || 0).toFixed(2)})
+                  </button>
+                </form>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-slate-700 bg-slate-900/40 p-3 rounded-xl">
+                <h5 className="text-xs font-black text-white flex items-center gap-1.5 mb-1.5">
+                  <Icon name="Info" className="w-4 h-4 text-emerald-400" />
+                  Sandbox Insight (Silent Updates)
+                </h5>
+                <p className="text-[10px] text-slate-300 leading-relaxed">
+                  When a purchase succeeds, the wallet balance decreases and logs update <strong>silently</strong> in the Parent app. No annoying constant push popups!
+                </p>
+              </div>
+            </section>
+
+            {/* RIGHT PANEL: PHONE PREVIEW SIMULATOR - THE PARENT APP INTERFACE (7 COLS) */}
+            <section className="lg:col-span-7 flex flex-col justify-center items-center">
+              
+              {/* SIMULATED HARDWARE PHONE CASE WRAPPER */}
+              <div className="relative w-full max-w-[390px] h-[780px] bg-slate-950 rounded-[48px] border-[10px] border-slate-800 shadow-3xl overflow-hidden flex flex-col">
+                
+                {/* PHONE TOP NOTCH & CAMERA */}
+                <div className="absolute top-0 inset-x-0 h-6 bg-slate-800 flex justify-center items-center z-50">
+                  <div className="w-24 h-4 bg-black rounded-b-xl flex justify-center items-center">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-700 mr-2"></span>
+                    <span className="w-8 h-1 bg-slate-800 rounded-full"></span>
+                  </div>
+                </div>
+
+                {/* PHONE HEADER / STATUS BAR */}
+                <div className="bg-slate-950 pt-7 px-6 pb-2 flex justify-between items-center text-[10px] font-bold text-slate-300 select-none z-40 shrink-0">
+                  <span>09:41 AM</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded font-black">EdWallex Wifi</span>
+                    <span>LTE</span>
+                    <div className="w-5 h-2.5 border border-slate-400 rounded-sm p-0.5 flex items-center">
+                      <div className="h-full w-4 bg-emerald-400 rounded-2xs"></div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* PHONE APPLICATION INNER CONTAINER - LIGHT BACKGROUND (WHITE THEME) */}
+                <div className="bg-slate-50 text-slate-900 flex-grow overflow-y-auto px-4 pb-20 pt-2 flex flex-col justify-start text-left relative">
+                  
+                  {/* BRANDING APP HEADER */}
+                  <div className="flex justify-between items-center mb-4 mt-2">
+                    <div className="flex items-center gap-2">
+                      <div className="p-1.5 bg-emerald-500 rounded-lg text-white font-black">
+                        <Icon name="Wallet" className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <span className="text-[9px] text-slate-500 block font-bold tracking-wider uppercase leading-none">SCHOOL WALLET</span>
+                        <h2 className="text-sm font-black text-slate-900 tracking-tight">EdWallex</h2>
+                      </div>
+                    </div>
+                    
+                    {/* Active Notifications Bell Indicator */}
+                    <button 
+                      onClick={() => setActiveTab('notifications')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="relative p-2 bg-slate-200/60 hover:bg-slate-200 active:scale-95 rounded-xl transition text-slate-700 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                    >
+                      <Icon name="Bell" className="w-4 h-4" />
+                      {notifications.some(n => n.unread) && (
+                        <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-slate-50 animate-pulse"></span>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* ACTIVE CHILD PICKER */}
+                  <div className="bg-white p-2.5 rounded-xl mb-4 flex items-center justify-between border border-slate-200 shadow-xs">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center font-bold text-emerald-700 text-sm">
+                        AD
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-extrabold text-slate-800">Ahmad Danish</h4>
+                        <span className="text-[10px] text-slate-500 block">SMK Edvance Digital • Form 4B</span>
+                      </div>
+                    </div>
+                    <span className="text-[9px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">
+                      Active Card Link
+                    </span>
+                  </div>
+
+                  {/* CORE SCREEN SWITCHER LOGIC */}
+                  {activeTab === 'home' && (
+                    <div className="space-y-4 animate-fade-in">
+                      
+                      {/* MAIN WALLET BALANCES CARD (EMERALD GRADIENT) */}
+                      <div className="bg-gradient-to-br from-emerald-900 to-teal-950 border border-emerald-800 rounded-2xl p-5 relative overflow-hidden shadow-lg text-white">
+                        
+                        <div className="flex justify-between items-start mb-1">
+                          <span className="text-[10px] font-bold text-emerald-200 uppercase tracking-widest">
+                            Total Balance
+                          </span>
+                          <button
+                            onClick={() => {
+                              const nextStatus = cardStatus === 'ACTIVE' ? 'FROZEN' : 'ACTIVE';
+                              setCardStatus(nextStatus);
+                            }}
+                            style={{ WebkitTapHighlightColor: 'transparent' }}
+                            className={`px-2.5 py-1 text-[10px] font-black rounded-lg transition active:scale-95 flex items-center gap-1 shadow-sm outline-none focus:outline-none focus:ring-0 focus-visible:outline-none ${
+                              cardStatus === 'ACTIVE' 
+                                ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300' 
+                                : 'bg-emerald-400 text-slate-955'
+                            }`}
+                          >
+                            {cardStatus === 'ACTIVE' ? <Icon name="Lock" className="w-3 h-3" /> : <Icon name="Unlock" className="w-3 h-3" />}
+                            {cardStatus === 'ACTIVE' ? 'Freeze Card' : 'Unfreeze'}
+                          </button>
+                        </div>
+
+                        <h3 className="text-2xl font-black font-mono tracking-tight mb-4">
+                          {formatCurrency(balance)}
+                        </h3>
+
+                        {/* BUDGET VS SPENT PROGRESS BAR */}
+                        <div className="space-y-1.5 mb-5">
+                          <div className="flex justify-between text-[10px] font-bold">
+                            <span className="text-emerald-200">Today's Card Usage</span>
+                            <span className="text-white">{formatCurrency(spentToday)} / {formatCurrency(dailyLimit)}</span>
+                          </div>
+                          <div className="w-full bg-emerald-950/60 rounded-full h-2">
+                            <div 
+                              className={`h-2 rounded-full transition-all duration-500 ${
+                                (spentToday / dailyLimit) >= 0.9 ? 'bg-rose-400' :
+                                (spentToday / dailyLimit) >= 0.7 ? 'bg-amber-300' :
+                                'bg-emerald-400'
+                              }`}
+                              style={{ width: `${Math.min(100, (spentToday / dailyLimit) * 100)}%` }}
+                            ></div>
+                          </div>
+                        </div>
+
+                    {/* TWO PRIMARY CTAs */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <button 
+                        onClick={() => {
+                          setTopUpStep('select_amount');
+                          setActiveTab('topup');
+                        }}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="py-2.5 px-3 bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-slate-955 text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 shadow outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      >
+                        <Icon name="Plus" className="w-4 h-4 stroke-[3px]" /> Top Up Balance
+                      </button>
+                      <button 
+                        onClick={() => setActiveTab('controls')}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="py-2.5 px-3 bg-emerald-950 hover:bg-emerald-900 active:scale-95 text-emerald-100 text-xs font-bold rounded-xl border border-emerald-800/80 transition flex items-center justify-center gap-1.5 outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      >
+                        <Icon name="Settings" className="w-4 h-4 text-emerald-400" /> Set Limits
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* SMART BALANCE WARNING */}
+                  {isLowBalanceAlertTriggered && (
+                    <div className="bg-amber-50 border border-amber-200 p-3 rounded-xl flex items-start gap-2.5 animate-pulse">
+                      <Icon name="AlertTriangle" className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                      <div>
+                        <h4 className="text-xs font-extrabold text-amber-800">Balance Critically Low!</h4>
+                        <p className="text-[10px] text-slate-600 mt-0.5 leading-relaxed">
+                          Remaining balance is {formatCurrency(balance)}. Replenish now so Ahmad Danish can buy school canteen lunches.
+                        </p>
+                        <button 
+                          onClick={() => {
+                            setSelectedAmount(30.00);
+                            setTopUpStep('select_method');
+                            setActiveTab('topup');
+                          }}
+                          style={{ WebkitTapHighlightColor: 'transparent' }}
+                          className="mt-2 text-[10px] font-black text-amber-700 hover:text-amber-800 flex items-center gap-0.5 outline-none focus:outline-none"
+                        >
+                          Quick Top-Up Now <Icon name="ArrowRight" className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* INTERACTIVE INSTANT BILL PROMO BANNER */}
+                  {installments.some(inst => inst.status === 'UNPAID') && (
+                    <div className="bg-slate-900 text-white p-3.5 rounded-2xl flex justify-between items-center shadow-md border border-slate-800">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2.5 bg-emerald-500 rounded-xl text-slate-900">
+                          <Icon name="FileText" className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-extrabold text-white">Outstanding School Payments</h4>
+                          <span className="text-[10px] text-slate-300 block">Pay school bills with EdWallex</span>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => setActiveTab('payments')} 
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="p-1.5 bg-slate-800 hover:bg-slate-750 rounded-lg text-emerald-400 transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      >
+                        <Icon name="ChevronRight" className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* RECENT WALLET ACTIVITIES */}
+                  <div>
+                    <div className="flex justify-between items-center mb-2.5">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Recent History
+                      </h4>
+                      <button 
+                        onClick={() => setActiveTab('all_transactions')} 
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="text-[10px] text-emerald-600 font-bold hover:underline outline-none focus:outline-none focus:ring-0"
+                      >
+                        View All
+                      </button>
+                    </div>
+
+                    <div className="space-y-2">
+                      {transactions.slice(0, 3).map((tx) => (
+                        <div 
+                          key={tx.id} 
+                          className={`p-3 rounded-xl border flex justify-between items-center transition ${
+                            tx.status === 'DECLINED' 
+                              ? 'bg-rose-50/50 border-rose-100 opacity-80' 
+                              : 'bg-white border-slate-200 shadow-sm'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className={`p-2 rounded-lg ${
+                              tx.status === 'DECLINED' ? 'bg-rose-100 text-rose-600' :
+                              tx.category === 'Cafeteria' ? 'bg-emerald-100 text-emerald-700' :
+                              tx.category === 'Cooperative' ? 'bg-cyan-100 text-cyan-700' :
+                              tx.category === 'Bookstore' ? 'bg-blue-100 text-blue-700' :
+                              'bg-purple-100 text-purple-700'
+                            }`}>
+                              {tx.category === 'Cafeteria' && <Icon name="Utensils" className="w-5 h-5" />}
+                              {tx.category === 'Cooperative' && <Icon name="ShoppingBag" className="w-5 h-5" />}
+                              {tx.category === 'Bookstore' && <Icon name="BookOpen" className="w-5 h-5" />}
+                              {tx.category === 'Toys' && <Icon name="Gamepad2" className="w-5 h-5" />}
+                              {tx.category === 'School Fee' && <Icon name="FileText" className="w-5 h-5" />}
+                            </div>
+                            <div>
+                              <h5 className="text-xs font-bold text-slate-800 leading-none mb-1">
+                                {tx.item}
+                              </h5>
+                              <span className="text-[10px] text-slate-500 block">
+                                {tx.merchant} • {tx.time}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className={`text-xs font-bold font-mono block ${
+                              tx.status === 'DECLINED' ? 'text-rose-600 line-through' : 'text-slate-800'
+                            }`}>
+                              -{formatCurrency(tx.amount)}
+                            </span>
+                            {tx.status === 'DECLINED' && (
+                              <span className="text-[8px] font-bold text-rose-600 px-1.5 bg-rose-50 rounded">
+                                {tx.reason}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+              {/* DETAILED SCHOOL PAYMENTS SCREEN */}
+              {activeTab === 'payments' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('home')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 text-center">School Payments</h3>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500 leading-relaxed -mt-2">
+                    Pay school annual fees, textbooks, and activity contributions dynamically. Funds are settled directly to SMK Edvance Digital’s treasury account.
+                  </p>
+
+                  <div className="space-y-3">
+                    {installments.map((inst) => (
+                      <div 
+                        key={inst.id} 
+                        className={`p-4 rounded-xl border flex flex-col justify-between ${
+                          inst.status === 'PAID' 
+                            ? 'bg-emerald-50/40 border-emerald-100 opacity-90' 
+                            : 'bg-white border-slate-200 shadow-xs'
+                        }`}
+                      >
+                        <div className="flex justify-between items-start mb-2">
+                          <div>
+                            <h4 className="text-xs font-extrabold text-slate-800 leading-snug">{inst.title}</h4>
+                            <span className="text-[9px] text-slate-400 block mt-0.5">Due: {inst.dueDate}</span>
+                          </div>
+                          <span className={`text-[9px] px-2 py-0.5 font-bold rounded-full ${
+                            inst.status === 'PAID' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                          }`}>
+                            {inst.status}
+                          </span>
+                        </div>
+
+                        <div className="flex justify-between items-center border-t border-slate-100 pt-3 mt-1">
+                          <div>
+                            <span className="text-[9px] text-slate-400 block uppercase font-bold">Amount Due</span>
+                            <span className="text-sm font-mono font-black text-slate-800">{formatCurrency(inst.amount)}</span>
+                          </div>
+
+                          {inst.status === 'UNPAID' ? (
+                            <button
+                              onClick={() => payInstallment(inst.id, inst.amount)}
+                              style={{ WebkitTapHighlightColor: 'transparent' }}
+                              className="py-1.5 px-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-lg transition active:scale-95 shadow-sm outline-none focus:outline-none focus:ring-0"
+                            >
+                              Pay Now
+                            </button>
+                          ) : (
+                            <div className="flex items-center gap-1 text-emerald-600 text-xs font-bold">
+                              <Icon name="CheckCircle" className="w-4 h-4" /> Settled
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ALL TRANSACTIONS DEDICATED SCREEN */}
+              {activeTab === 'all_transactions' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('home')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 text-center">Transaction History</h3>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500 leading-relaxed -mt-2">
+                    Complete list of transactions authorized or blocked on Ahmad Danish's school smartcard.
+                  </p>
+
+                  <div className="space-y-2">
+                    {transactions.map((tx) => (
+                      <div 
+                        key={tx.id} 
+                        className={`p-3 rounded-xl border flex justify-between items-center transition ${
+                          tx.status === 'DECLINED' 
+                            ? 'bg-rose-50/50 border-rose-100 opacity-80' 
+                            : 'bg-white border-slate-200 shadow-sm'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div className={`p-2 rounded-lg ${
+                            tx.status === 'DECLINED' ? 'bg-rose-100 text-rose-600' :
+                            tx.category === 'Cafeteria' ? 'bg-emerald-100 text-emerald-700' :
+                            tx.category === 'Cooperative' ? 'bg-cyan-100 text-cyan-700' :
+                            tx.category === 'Bookstore' ? 'bg-blue-100 text-blue-700' :
+                            tx.category === 'School Fee' ? 'bg-emerald-100 text-emerald-700' :
+                            'bg-purple-100 text-purple-700'
+                          }`}>
+                            {tx.category === 'Cafeteria' && <Icon name="Utensils" className="w-5 h-5" />}
+                            {tx.category === 'Cooperative' && <Icon name="ShoppingBag" className="w-5 h-5" />}
+                            {tx.category === 'Bookstore' && <Icon name="BookOpen" className="w-5 h-5" />}
+                            {tx.category === 'Toys' && <Icon name="Gamepad2" className="w-5 h-5" />}
+                            {tx.category === 'School Fee' && <Icon name="FileText" className="w-5 h-5" />}
+                          </div>
+                          <div>
+                            <h5 className="text-xs font-bold text-slate-800 leading-none mb-1">
+                              {tx.item}
+                            </h5>
+                            <span className="text-[10px] text-slate-500 block">
+                              {tx.merchant} • {tx.time}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="text-right">
+                          <span className={`text-xs font-bold font-mono block ${
+                            tx.status === 'DECLINED' ? 'text-rose-600 line-through' : 'text-slate-800'
+                          }`}>
+                            -{formatCurrency(tx.amount)}
+                          </span>
+                          {tx.status === 'DECLINED' && (
+                            <span className="text-[8px] font-bold text-rose-600 px-1.5 bg-rose-50 rounded">
+                              {tx.reason}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TOP-UP WORKFLOW SCREEN */}
+              {activeTab === 'topup' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('home')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 text-center">Top Up EdWallex</h3>
+                  </div>
+
+                  {topUpStep === 'select_amount' && (
+                    <div className="space-y-4">
+                      <span className="text-xs text-slate-500 block">Choose or enter amount:</span>
+                      
+                      {/* Grid Quick-select nominal */}
+                      <div className="grid grid-cols-3 gap-2">
+                        {[10.00, 30.00, 50.00, 100.00, 150.00, 200.00].map((amt) => (
+                          <button
+                            key={amt}
+                            onClick={() => setSelectedAmount(amt)}
+                            style={{ WebkitTapHighlightColor: 'transparent' }}
+                            className={`py-2 px-1 rounded-lg font-mono text-xs font-bold border transition outline-none focus:outline-none ${
+                              selectedAmount === amt 
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-700 font-extrabold shadow-sm' 
+                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-350'
+                            }`}
+                          >
+                            RM {amt}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Manual input preview */}
+                      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-inner">
+                        <span className="text-[9px] text-slate-400 block uppercase font-bold">Selected Amount</span>
+                        <div className="text-lg font-mono font-black text-slate-900 mt-0.5">
+                          {formatCurrency(selectedAmount)}
+                        </div>
+                      </div>
+
+                      {/* Promotion Banner */}
+                      <div className="bg-emerald-5 border border-emerald-100 p-3 rounded-xl flex items-center gap-2.5">
+                        <span className="text-[9px] text-white font-extrabold uppercase bg-emerald-500 px-1.5 py-0.5 rounded">
+                          PROMO
+                        </span>
+                        <span className="text-[10px] text-emerald-800">
+                          Free bank transfer transaction fees for the first 3 top-ups this month!
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={() => setTopUpStep('select_method')}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-1 shadow-sm outline-none focus:outline-none"
+                      >
+                        Select Payment Method &rarr;
+                      </button>
+                    </div>
+                  )}
+
+                  {topUpStep === 'select_method' && (
+                    <div className="space-y-4">
+                      <span className="text-xs text-slate-500 block">Choose Payment Method:</span>
+
+                      {/* Payment Options */}
+                      <div className="space-y-2">
+                        {[
+                          { id: 'MAYBANK_2U', name: 'Maybank2u FPX', desc: 'Instant transfer, free gateway fee' },
+                          { id: 'CIMB_CLICKS', name: 'CIMB Clicks FPX', desc: 'Secure direct debit authorization' },
+                          { id: 'DUITNOW', name: 'DuitNow QR Payment (TnG / Grab)', desc: 'Scan code instantly via e-wallet' }
+                        ].map((method) => (
+                          <div
+                            key={method.id}
+                            onClick={() => setPaymentMethod(method.id)}
+                            style={{ WebkitTapHighlightColor: 'transparent' }}
+                            className={`p-3 rounded-xl border cursor-pointer transition flex items-center justify-between outline-none ${
+                              paymentMethod === method.id 
+                                ? 'bg-emerald-50/70 border-emerald-400' 
+                                : 'bg-white border-slate-200 hover:border-slate-350'
+                            }`}
+                          >
+                            <div>
+                              <h5 className="text-xs font-bold text-slate-955">{method.name}</h5>
+                              <p className="text-[9px] text-slate-500 mt-0.5">{method.desc}</p>
+                            </div>
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                              paymentMethod === method.id ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300'
+                            }`}>
+                              {paymentMethod === method.id && <Icon name="Check" className="w-2.5 h-2.5 text-white stroke-[3px]" />}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Transaction Fee Breakdown */}
+                      <div className="border-t border-slate-200 pt-3 space-y-1">
+                        <div className="flex justify-between text-[10px] text-slate-500">
+                          <span>Subtotal Top Up</span>
+                          <span>{formatCurrency(selectedAmount)}</span>
+                        </div>
+                        <div className="flex justify-between text-[10px] text-emerald-600 font-bold">
+                          <span>Gateway Service Fee</span>
+                          <span>FREE</span>
+                        </div>
+                        <div className="flex justify-between text-xs font-extrabold text-slate-900 pt-1">
+                          <span>Total Payment</span>
+                          <span>{formatCurrency(selectedAmount)}</span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={executeTopUp}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-1 shadow-sm outline-none focus:outline-none"
+                      >
+                        Authorize Payment
+                      </button>
+                    </div>
+                  )}
+
+                  {topUpStep === 'processing' && (
+                    <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
+                      <div className="w-12 h-12 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin"></div>
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-800 font-black">Processing Transaction...</h4>
+                        <p className="text-[10px] text-slate-500 mt-1">Securing funds in Edvance Escrow accounts</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {topUpStep === 'success' && (
+                    <div className="py-8 text-center space-y-4 animate-fade-in">
+                      <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-xs">
+                        <Icon name="CheckCircle" className="w-8 h-8" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-black text-slate-900">Top Up Completed!</h4>
+                        <p className="text-[10px] text-slate-500 mt-1">
+                          Successfully deposited {formatCurrency(selectedAmount)} into Ahmad Danish's school wallet.
+                        </p>
+                      </div>
+                      <div className="bg-slate-100 p-3 rounded-xl max-w-[240px] mx-auto text-xs font-mono font-black text-slate-800 border border-slate-200">
+                        New Balance: {formatCurrency(balance)}
+                      </div>
+                      <button
+                        onClick={() => {
+                          setTopUpStep('select_amount');
+                          setActiveTab('home');
+                        }}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition active:scale-95 outline-none focus:outline-none"
+                      >
+                        Back to Home
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* SPENDING CONTROLS SCREEN */}
+              {activeTab === 'controls' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('home')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 font-extrabold text-center">Limits &amp; Controls</h3>
+                  </div>
+
+                  {/* 1. LIMIT ADJUSTMENT (NOW WITH INPUT AMOUNT) */}
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div className="flex justify-between items-center mb-1">
+                      <h4 className="text-xs font-extrabold text-slate-900">Daily Spending Cap</h4>
+                      <span className="text-xs font-mono font-black text-emerald-600">
+                        {formatCurrency(dailyLimit)}
+                      </span>
+                    </div>
+                    <span className="text-[9px] text-slate-500 block mb-3 leading-tight">
+                      Enter the maximum amount in Malaysian Ringgit (RM) this card can spend per day.
+                    </span>
+
+                    <div className="relative mt-2">
+                      <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400 font-mono">RM</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="500"
+                        step="0.50"
+                        value={dailyLimit}
+                        onChange={(e) => setDailyLimit(Math.max(0, parseFloat(e.target.value) || 0))}
+                        className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800"
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 2. CATEGORY BLOCKING TOGGLES */}
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-3 shadow-sm">
+                    <h4 className="text-xs font-extrabold text-slate-900">Authorized Merchant Zones</h4>
+                    <span className="text-[9px] text-slate-500 block -mt-1 mb-2 leading-tight">
+                      Select which merchants inside the school boundaries are allowed to accept the card:
+                    </span>
+
+                    {/* Cafeteria Toggle */}
+                    <div className="flex justify-between items-center py-1">
+                      <div className="flex items-center gap-2">
+                        <Icon name="Utensils" className="w-5 h-5 text-emerald-500" />
+                        <div>
+                          <h5 className="text-[11px] font-bold text-slate-800 leading-none mb-0.5">Canteen &amp; Dining Hall</h5>
+                          <p className="text-[8px] text-slate-500">Recess lunch, nutritional meals, beverages</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setAllowedMerchants(prev => ({ ...prev, cafeteria: !prev.cafeteria }))}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 focus:outline-none outline-none focus:ring-0 ${
+                          allowedMerchants.cafeteria ? 'bg-emerald-500' : 'bg-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded-full bg-white shadow transform duration-200 ${
+                          allowedMerchants.cafeteria ? 'translate-x-4' : 'translate-x-0'
+                        }`} />
+                      </button>
+                    </div>
+
+                    {/* Bookstore Toggle */}
+                    <div className="flex justify-between items-center py-1 border-t border-slate-100 pt-2">
+                      <div className="flex items-center gap-2">
+                        <Icon name="BookOpen" className="w-5 h-5 text-blue-500" />
+                        <div>
+                          <h5 className="text-[11px] font-bold text-slate-800 leading-none mb-0.5">Bookstore &amp; Stationery</h5>
+                          <p className="text-[8px] text-slate-500">Exercise books, geometry boxes, pen accessories</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setAllowedMerchants(prev => ({ ...prev, bookstore: !prev.bookstore }))}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 focus:outline-none outline-none focus:ring-0 ${
+                          allowedMerchants.bookstore ? 'bg-emerald-500' : 'bg-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded-full bg-white shadow transform duration-200 ${
+                          allowedMerchants.bookstore ? 'translate-x-4' : 'translate-x-0'
+                        }`} />
+                      </button>
+                    </div>
+
+                    {/* Koperasi Toggle */}
+                    <div className="flex justify-between items-center py-1 border-t border-slate-100 pt-2">
+                      <div className="flex items-center gap-2">
+                        <Icon name="ShoppingBag" className="w-5 h-5 text-cyan-500" />
+                        <div>
+                          <h5 className="text-[11px] font-bold text-slate-800 leading-none mb-0.5">School Cooperative (Coop)</h5>
+                          <p className="text-[8px] text-slate-500">Physical uniforms, sportswear badges, authorized snacks</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setAllowedMerchants(prev => ({ ...prev, coop: !prev.coop }))}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 focus:outline-none outline-none focus:ring-0 ${
+                          allowedMerchants.coop ? 'bg-emerald-500' : 'bg-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded-full bg-white shadow transform duration-200 ${
+                          allowedMerchants.coop ? 'translate-x-4' : 'translate-x-0'
+                        }`} />
+                      </button>
+                    </div>
+
+                    {/* Toy Store Toggle */}
+                    <div className="flex justify-between items-center py-1 border-t border-slate-100 pt-2">
+                      <div className="flex items-center gap-2">
+                        <Icon name="Gamepad2" className="w-5 h-5 text-purple-500" />
+                        <div>
+                          <h5 className="text-[11px] font-bold text-slate-800 leading-none mb-0.5">Toys, Gifts &amp; Accessories</h5>
+                          <p className="text-[8px] text-slate-500">Novelty stickers, collection cards, keychains</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setAllowedMerchants(prev => ({ ...prev, toystore: !prev.toystore }))}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 focus:outline-none outline-none focus:ring-0 ${
+                          allowedMerchants.toystore ? 'bg-emerald-500' : 'bg-slate-200'
+                        }`}
+                      >
+                        <div className={`w-4 h-4 rounded-full bg-white shadow transform duration-200 ${
+                          allowedMerchants.toystore ? 'translate-x-4' : 'translate-x-0'
+                        }`} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 3. SCHOOL HOURS TIME LOCK */}
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-center shadow-sm">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 bg-slate-100 text-slate-600 rounded-lg">
+                        <Icon name="Lock" className="w-4 h-4 text-amber-500" />
+                      </div>
+                      <div>
+                        <h4 className="text-[11px] font-bold text-slate-800 leading-none mb-0.5">Study Hours Time-Lock</h4>
+                        <p className="text-[8px] text-slate-500">Auto lock purchases during class (08:00 - 12:00 MYT)</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setTimeLock(!timeLock)}
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 focus:outline-none outline-none focus:ring-0 ${
+                        timeLock ? 'bg-emerald-500' : 'bg-slate-200'
+                      }`}
+                    >
+                      <div className={`w-4 h-4 rounded-full bg-white shadow transform duration-200 ${
+                        timeLock ? 'translate-x-4' : 'translate-x-0'
+                      }`} />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* NEW PROFILE TAB SCREEN */}
+              {activeTab === 'profile' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('home')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 font-extrabold text-center">Parent Profile</h3>
+                    <span className="absolute right-0 text-[8px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full font-bold shadow-sm">
+                      #20993
+                    </span>
+                  </div>
+
+                  {/* PARENT CARD INFO */}
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 font-black text-lg flex items-center justify-center">
+                      MY
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-extrabold text-slate-800">Mohd Yusuf Bin Ismail</h4>
+                      <p className="text-[10px] text-slate-500 mt-0.5">yusuf.ismail@gmail.com</p>
+                      <span className="text-[9px] text-slate-400 block mt-1">Joined EdWallex: Jan 2026</span>
+                    </div>
+                  </div>
+
+                  {/* DETAILED STUDENT CARD INFORMATION */}
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                    <h4 className="text-xs font-extrabold text-slate-900 border-b border-slate-100 pb-2">Linked Student Card</h4>
+                    
+                    <div className="flex justify-between text-[11px] py-0.5">
+                      <span className="text-slate-500">Student Name</span>
+                      <span className="font-bold text-slate-800">Ahmad Danish</span>
+                    </div>
+                    <div className="flex justify-between text-[11px] py-0.5">
+                      <span className="text-slate-500">School ID (NISN)</span>
+                      <span className="font-bold font-mono text-slate-800">SMK-2026-9938A</span>
+                    </div>
+                    <div className="flex justify-between text-[11px] py-0.5">
+                      <span className="text-slate-500">Physical Tag UID</span>
+                      <span className="font-bold font-mono text-slate-800">{cardUid}</span>
+                    </div>
+
+                    {/* NEW ACTION BUTTON: REQUEST REPLACEMENT CARD */}
+                    <button
+                      onClick={() => {
+                        setCardRequestStep('select_reason');
+                        setActiveTab('request_card');
+                      }}
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="w-full mt-2 py-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 border border-emerald-100 outline-none focus:outline-none"
+                    >
+                      <Icon name="CreditCard" className="w-4 h-4" /> Request Replacement Card
+                    </button>
+                  </div>
+
+                  {/* LOGOUT */}
+                  <button
+                    onClick={() => {}}
+                    style={{ WebkitTapHighlightColor: 'transparent' }}
+                    className="w-full py-2.5 bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 border border-rose-100 outline-none focus:outline-none"
+                  >
+                    <Icon name="LogOut" className="w-4 h-4" /> Log Out Account
+                  </button>
+                </div>
+              )}
+
+              {/* REQUEST NEW CARD FLOW SCREEN */}
+              {activeTab === 'request_card' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('profile')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 text-center">Request New Card</h3>
+                  </div>
+
+                  {cardRequestStep === 'select_reason' && (
+                    <div className="space-y-4">
+                      <p className="text-[11px] text-slate-500 leading-relaxed -mt-2">
+                        Request a replacement smartcard for Ahmad Danish. A replacement fee of <strong>RM 10.00</strong> will be deducted from your wallet balance.
+                      </p>
+
+                      {/* Reason Selection */}
+                      <div className="space-y-2">
+                        {['Card Lost / Stolen', 'Card Physically Damaged', 'Technical / Chip Defect'].map((reason) => (
+                          <div
+                            key={reason}
+                            onClick={() => setRequestReason(reason)}
+                            style={{ WebkitTapHighlightColor: 'transparent' }}
+                            className={`p-3 rounded-xl border cursor-pointer transition flex items-center justify-between outline-none ${
+                              requestReason === reason 
+                                ? 'bg-emerald-55/70 border-emerald-400' 
+                                : 'bg-white border-slate-200 hover:border-slate-350'
+                            }`}
+                          >
+                            <span className="text-xs font-bold text-slate-800">{reason}</span>
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                              requestReason === reason ? 'border-emerald-500 bg-emerald-500' : 'border-slate-300'
+                            }`}>
+                              {requestReason === reason && <Icon name="Check" className="w-2.5 h-2.5 text-white stroke-[3px]" />}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Balance Check warning */}
+                      {balance < 10.00 ? (
+                        <div className="bg-rose-50 border border-rose-100 p-3 rounded-xl flex items-start gap-2.5">
+                          <Icon name="XCircle" className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                          <div>
+                            <h4 className="text-xs font-extrabold text-rose-800">Insufficient Balance</h4>
+                            <p className="text-[10px] text-slate-500 mt-0.5">
+                              Your balance ({formatCurrency(balance)}) is too low. Please top up your wallet first to request a new card.
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-slate-100 border border-slate-200 p-3 rounded-xl flex items-start gap-2.5">
+                          <Icon name="Info" className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                          <div>
+                            <h4 className="text-xs font-extrabold text-slate-700">Instant Security Blacklist</h4>
+                            <p className="text-[10px] text-slate-500 mt-0.5">
+                              The old physical card UID will be instantly blacklisted. A new active UID will be provisioned on approval.
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={executeCardRequest}
+                        disabled={balance < 10.00}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className={`w-full py-2.5 text-xs font-black rounded-xl transition flex items-center justify-center gap-1 shadow-sm outline-none focus:outline-none ${
+                          balance < 10.00 
+                            ? 'bg-slate-300 text-slate-500 cursor-not-allowed' 
+                            : 'bg-emerald-500 hover:bg-emerald-600 text-white active:scale-95'
+                        }`}
+                      >
+                        Submit &amp; Pay RM 10.00
+                      </button>
+                    </div>
+                  )}
+
+                  {cardRequestStep === 'processing' && (
+                    <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
+                      <div className="w-12 h-12 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin"></div>
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-800 font-black">Processing Request...</h4>
+                        <p className="text-[10px] text-slate-500 mt-1">Blacklisting old card &amp; provisioning new tag UID...</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {cardRequestStep === 'success' && (
+                    <div className="py-8 text-center space-y-4 animate-fade-in">
+                      <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-xs">
+                        <Icon name="CheckCircle" className="w-8 h-8" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-black text-slate-900">Card Request Submitted!</h4>
+                        <p className="text-[10px] text-slate-500 mt-1">
+                          The old card has been locked and invalidated. Ahmad Danish's new smartcard is active. Please collect it from the school office.
+                        </p>
+                      </div>
+                      <div className="bg-slate-100 p-3 rounded-xl max-w-[240px] mx-auto text-xs font-mono font-black text-slate-800 border border-slate-200 space-y-1">
+                        <div>New UID: {newCardUid}</div>
+                        <div className="text-slate-400 text-[9px]">Deducted: RM 10.00</div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setActiveTab('profile');
+                        }}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg transition active:scale-95 outline-none focus:outline-none"
+                      >
+                        Back to Profile
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* NOTIFICATIONS & ALERTS SCREEN */}
+              {activeTab === 'notifications' && (
+                <div className="space-y-4 animate-fade-in text-slate-800">
+                  {/* CENTERED TITLE WITH BACK BUTTON */}
+                  <div className="relative flex items-center justify-center mb-4 min-h-[32px]">
+                    <button 
+                      onClick={() => setActiveTab('home')} 
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute left-0 p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/50 rounded-lg transition outline-none focus:outline-none focus:ring-0 focus-visible:outline-none"
+                      aria-label="Back"
+                    >
+                      <Icon name="ChevronLeft" className="w-5 h-5 stroke-[2.5]" />
+                    </button>
+                    <h3 className="text-sm font-black text-slate-900 text-center">Alert Center</h3>
+                    <button 
+                      onClick={() => {
+                        setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
+                      }}
+                      style={{ WebkitTapHighlightColor: 'transparent' }}
+                      className="absolute right-0 text-[9px] text-emerald-600 font-extrabold hover:underline outline-none focus:outline-none focus:ring-0"
+                    >
+                      Mark all read
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {notifications.map((notif) => (
+                      <div 
+                        key={notif.id} 
+                        className={`p-3.5 rounded-xl border relative ${
+                          notif.type === 'LOW_BALANCE' ? 'bg-amber-50 border-amber-200' :
+                          notif.type === 'PURCHASE' ? 'bg-white border-slate-200 shadow-sm' :
+                          'bg-emerald-50 border-emerald-100'
+                        }`}
+                      >
+                        {notif.unread && (
+                          <span className="absolute top-3.5 right-3.5 w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        )}
+                        <div className="flex gap-2.5">
+                          {notif.type === 'LOW_BALANCE' && <Icon name="AlertTriangle" className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />}
+                          {notif.type === 'PURCHASE' && <Icon name="Utensils" className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />}
+                          {notif.type === 'TOPUP' && <Icon name="CheckCircle" className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />}
+                          {notif.type === 'SYSTEM' && <Icon name="Info" className="w-6 h-6 text-blue-500 shrink-0 mt-0.5" />}
+                          
+                          <div>
+                            <p className="text-xs text-slate-700 leading-normal font-medium">{notif.message}</p>
+                            <span className="text-[9px] text-slate-400 mt-1 block font-mono">{notif.time}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            </div>
+
+            {/* HIGH-AESTHETICS TIDY BOTTOM NAVIGATION BAR */}
+            <div className="absolute bottom-0 inset-x-0 h-16 bg-white border-t border-slate-200 px-4 flex justify-between items-center z-40 shrink-0 shadow-lg">
+              <button 
+                onClick={() => setActiveTab('home')}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className={`flex-1 flex flex-col items-center justify-center h-full focus:outline-none outline-none focus:ring-0 focus-visible:outline-none transition-all duration-200 ${
+                  activeTab === 'home' || activeTab === 'all_transactions'
+                    ? 'text-emerald-500 font-extrabold scale-105' 
+                    : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <Icon name="Wallet" className="w-5 h-5 mb-1" />
+                <span className="text-[9px] font-bold tracking-wide">Wallet</span>
+              </button>
+
+              <button 
+                onClick={() => setActiveTab('payments')}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className={`flex-1 flex flex-col items-center justify-center h-full focus:outline-none outline-none focus:ring-0 focus-visible:outline-none transition-all duration-200 ${
+                  activeTab === 'payments' 
+                    ? 'text-emerald-500 font-extrabold scale-105' 
+                    : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <Icon name="FileText" className="w-5 h-5 mb-1" />
+                <span className="text-[9px] font-bold tracking-wide">Fees</span>
+              </button>
+
+              <button 
+                onClick={() => setActiveTab('controls')}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className={`flex-1 flex flex-col items-center justify-center h-full focus:outline-none outline-none focus:ring-0 focus-visible:outline-none transition-all duration-200 ${
+                  activeTab === 'controls' 
+                    ? 'text-emerald-500 font-extrabold scale-105' 
+                    : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <Icon name="Sliders" className="w-5 h-5 mb-1" />
+                <span className="text-[9px] font-bold tracking-wide">Controls</span>
+              </button>
+
+              <button 
+                onClick={() => setActiveTab('profile')}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
+                className={`flex-1 flex flex-col items-center justify-center h-full focus:outline-none outline-none focus:ring-0 focus-visible:outline-none transition-all duration-200 ${
+                  activeTab === 'profile' || activeTab === 'request_card'
+                    ? 'text-emerald-500 font-extrabold scale-105' 
+                    : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <Icon name="User" className="w-5 h-5 mb-1" />
+                <span className="text-[9px] font-bold tracking-wide">Profile</span>
+              </button>
+            </div>
+
+            {/* INTEGRATED HOME INDICATOR BAR FOR iOS APPS */}
+            <div className="absolute bottom-1 inset-x-0 flex justify-center pointer-events-none z-50">
+              <div className="w-28 h-1 bg-slate-300 rounded-full"></div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      {/* FOOTER METADATA / DOCUMENTATION HIGHLIGHT */}
+      <footer className="mt-8 pt-4 border-t border-slate-800 text-center text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div>
+          <span className="font-extrabold text-slate-400">EdWallex Prototype</span> • Designed specifically for Edvance Digital B2C product cases.
+        </div>
+        <div className="flex gap-4">
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Fully Interactive React Engine
+          </span>
+          <span>Built with Tailwind CSS &amp; Lucide Icons</span>
+        </div>
+      </footer>
+    </div>
+      );
+    }
+
+    // Render the React Application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
